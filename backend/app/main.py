@@ -13,6 +13,7 @@ from typing import Any
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
 
 from app.core.database import Base, SessionLocal, engine
 from app.features.auth.models import User  # noqa: F401
@@ -157,3 +158,22 @@ app.include_router(
 @app.get("/health")
 def health_check():
     return {"status": "ok", "system": "BovinoTech IoT", "sinigan_mode": "V6-ready"}
+
+
+class VeterinaryDemoData(BaseModel):
+    id_vaca: str
+    sintomas: str
+
+
+@app.post("/demo-ia-veterinaria")
+async def demo_ia_veterinaria(datos: VeterinaryDemoData):
+    analisis = f"🤖 **ANÁLISIS DE IA PARA LA VACA {datos.id_vaca}**\n\n"
+    analisis += f"1. **Síntomas detectados:** {datos.sintomas}\n"
+    analisis += "2. **Evaluación de Riesgo:** ALTO. Los síntomas coinciden con posibles reacciones a vacunas o infecciones locales.\n"
+    analisis += "3. **Acción sugerida por la IA:** Aislar al animal inmediatamente.\n"
+    analisis += "4. **Regla SINIGAN V6 activada:** ⚠️ Se ha generado un 'Conflicto de Verdad'. Este caso ha sido enviado automáticamente a la cola de revisión de un veterinario humano (Regla de Constitución #2)."
+
+    return {
+        "estado": "exitoso",
+        "mensaje_ia": analisis
+    }
